@@ -561,12 +561,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // --- Study Mode Logic ---
   const STUDY_META = {
-    "기초 이론": { icon: "📝", desc: "디렉팅, Vibe Loop, 검증 책임" },
-    "개발 기초": { icon: "🎨", desc: "프론트엔드, 백엔드, API, DB" },
-    "핵심 용어": { icon: "🤖", desc: "LLM, 프롬프트, 컨텍스트, 할루시네이션" },
-    "실전 도구": { icon: "🛠️", desc: "Cursor Agent, Claude Code, Rules, MCP" },
-    "심화 개념": { icon: "🚀", desc: "Git, MCP, RAG, 검증 습관" },
-    프로세스: { icon: "🔄", desc: "지시 → 생성 → 검증 → 반복" },
+    "기초 이론": { icon: "📝", desc: "한 사람 · 한 문제로 줄이기" },
+    "툴 고르기": { icon: "🧰", desc: "앱 공장 / 편집기 / 에이전트" },
+    "개발 기초": { icon: "🎨", desc: "화면 · 로직 · 전달 · 저장" },
+    "시키는 말": { icon: "💬", desc: "계획 먼저, 하지 말 것, 새 대화 요약" },
+    "핵심 용어": { icon: "🤖", desc: "프롬프트, 슬라이스, 체크포인트" },
+    프로세스: { icon: "🔄", desc: "줄이기 → 계획 → 한 조각 → 눌러보기" },
+    "안전 습관": { icon: "🛡️", desc: "확인, 체크포인트, 비밀 키" },
   };
 
   function getStudiedSet() {
@@ -605,7 +606,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const progress = document.createElement("div");
     progress.className = "study-progress-banner";
-    const bonusSec = Math.min(doneCount, 6) * 2;
+    const bonusSec = Math.min(doneCount, cats.length) * 2;
     progress.innerHTML = `
       <span>📚 학습 진행 ${doneCount}/${cats.length}</span>
       <span class="study-progress-hint">${
@@ -859,16 +860,16 @@ document.addEventListener("DOMContentLoaded", () => {
   const SEED_RANKINGS = [
     { name: "바이브교관", score: 1680, date: "2026-08-01T10:00:00.000Z", seed: true },
     { name: "디렉터김", score: 1520, date: "2026-08-02T12:00:00.000Z", seed: true },
-    { name: "Cursor마스터", score: 1410, date: "2026-08-03T09:30:00.000Z", seed: true },
+    { name: "앱공장장", score: 1410, date: "2026-08-03T09:30:00.000Z", seed: true },
     { name: "프롬프트왕", score: 1280, date: "2026-08-04T14:00:00.000Z", seed: true },
     { name: "검증병장", score: 1150, date: "2026-08-05T16:45:00.000Z", seed: true },
     { name: "루프훈련병", score: 980, date: "2026-08-06T11:20:00.000Z", seed: true },
-    { name: "MCP탐험가", score: 860, date: "2026-08-07T08:10:00.000Z", seed: true },
-    { name: "Git세이브", score: 720, date: "2026-08-08T19:00:00.000Z", seed: true },
+    { name: "미리보기달인", score: 860, date: "2026-08-07T08:10:00.000Z", seed: true },
+    { name: "세이브병", score: 720, date: "2026-08-08T19:00:00.000Z", seed: true },
   ];
 
   const RankingManager = {
-    storageKey: "vibecoding_ranking_v3",
+    storageKey: "vibecoding_ranking_v4",
     maxStored: 50,
 
     ensureSeeded(list) {
@@ -1162,13 +1163,17 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    // 학습 보너스: 완료 과목당 +2초(최대 +12), 전 과목이면 HP+1
+    // 학습 보너스: 완료 과목당 +2초, 전 과목이면 HP+1
     const studied = getStudiedSet();
-    const studiedCount = studied.size;
+    const catTotal =
+      typeof QUIZ_SOURCE !== "undefined" ? Object.keys(QUIZ_SOURCE).length : 7;
+    const studiedCount = [...studied].filter((c) =>
+      typeof QUIZ_SOURCE !== "undefined" ? QUIZ_SOURCE[c] : true,
+    ).length;
     GameState.studiedCategories = studied;
-    GameState.studyBonusSeconds = Math.min(studiedCount, 6) * 2;
+    GameState.studyBonusSeconds = Math.min(studiedCount, catTotal) * 2;
     GameState.maxTime = 15 + GameState.studyBonusSeconds;
-    GameState.maxHp = studiedCount >= 6 ? 4 : 3;
+    GameState.maxHp = studiedCount >= catTotal ? 4 : 3;
 
     GameState.hp = GameState.maxHp;
     GameState.score = 0;
