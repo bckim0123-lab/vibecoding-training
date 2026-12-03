@@ -1743,8 +1743,17 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function updateHUD() {
-    // HP Hearts
+    // HP Hearts (전 과목 학습 시 HP 4 → 하트 수도 맞춘다)
     if (UI.hpHearts) {
+      while (UI.hpHearts.children.length < GameState.maxHp) {
+        const heart = document.createElement("span");
+        heart.className = "heart active";
+        heart.textContent = "❤️";
+        UI.hpHearts.appendChild(heart);
+      }
+      while (UI.hpHearts.children.length > GameState.maxHp) {
+        UI.hpHearts.lastElementChild.remove();
+      }
       const hearts = UI.hpHearts.querySelectorAll(".heart");
       hearts.forEach((heart, index) => {
         if (index < GameState.hp) {
